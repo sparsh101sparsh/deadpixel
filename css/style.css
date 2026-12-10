@@ -1,0 +1,23 @@
+@import url("layout.css");
+@import url("components.css");
+
+:root {
+  color-scheme: dark;
+  font: 15px/1.45 system-ui, sans-serif;
+  --background: #171717;
+  --surface: #202020;
+  --raised: #292929;
+  --text: #e5e5e5;
+  --muted: #aaa;
+  --border: #414141;
+  --accent: #a2c8ef;
+  background: var(--background);
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 1.45rem; letter-spacing: -.035em; }
+h2 { font-size: 1rem; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

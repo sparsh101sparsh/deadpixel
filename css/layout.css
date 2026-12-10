@@ -1,0 +1,21 @@
+.masthead, main {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(12px, 3vw, 36px);
+}
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.masthead p, .metadata, #message { color: var(--muted); }
+main { padding-block: 18px 40px; }
+.inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#message { margin-block: 10px; }
+@media (max-width: 650px) {
+  .inputs { grid-template-columns: minmax(0, 1fr); }
+}
