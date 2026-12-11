@@ -1,0 +1,31 @@
+// tried grid auto-fit earlier, flex wrap keeps controls tight on narrow panes
+.controls, .view-bar, .camera-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.controls { margin-top: 12px; }
+.viewports {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.viewport { border: 1px solid var(--border); background: var(--surface); min-width: 0; }
+.view-bar { justify-content: space-between; padding: 8px; min-height: 84px; align-content: center; }
+.camera-tools button { padding-inline: 7px; }
+.zoom { font: .78rem ui-monospace, monospace; min-width: 4ch; color: var(--muted); }
+.viewport canvas {
+  display: block;
+  width: 100%;
+  height: clamp(240px, 49vh, 680px);
+  background: repeating-conic-gradient(#242424 0% 25%, #2b2b2b 25% 50%) 0 0 / 20px 20px;
+  cursor: grab;
+  touch-action: none;
+}
+.viewport canvas:active { cursor: grabbing; }
+@media (max-width: 650px) {
+  .viewports { grid-template-columns: minmax(0, 1fr); }
+  .viewport canvas { height: clamp(205px, 42vh, 420px); }
+  .view-bar { min-height: 0; }
+}

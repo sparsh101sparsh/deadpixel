@@ -1,8 +1,22 @@
+import { createViewer } from "./comparison-viewer.js";
 import { loadImage, paintThumbnail } from "./image-loader.js";
 import { byId, fileSize } from "./utilities.js";
 
 const images = { A: null, B: null };
 const slots = new Map();
+const viewer = createViewer(byId("viewer"));
+const sync = byId("sync");
+
+sync.addEventListener("change", () => viewer.setSync(sync.checked));
+byId("swap").addEventListener("click", () => {
+  [images.A, images.B] = [images.B, images.A];
+  for (const [key, slot] of slots) {
+    slot.revision++;
+    slot.issue.textContent = "";
+    updateSlot(key);
+  }
+  updateComparison();
+});
 
 for (const element of document.querySelectorAll("[data-slot]")) {
   const key = element.dataset.slot;
@@ -76,7 +90,12 @@ function updateSlot(key) {
 }
 
 function updateComparison() {
-  byId("message").textContent = images.A && images.B
-    ? "Both images are ready."
+  viewer.setScene(images);
+  const ready = Boolean(images.A && images.B);
+  byId("swap").disabled = !ready;
+  byId("message").textContent = ready
+    ? "Drag a canvas to pan. Use 1:1 for actual size."
     : "Choose two images to compare.";
 }
+
+updateComparison();

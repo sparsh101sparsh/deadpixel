@@ -38,7 +38,35 @@
           </div>
         </article>
       </div>
+      <div class="controls">
+        <button type="button" id="swap" disabled>Swap A and B</button>
+        <label><input type="checkbox" id="sync" checked> Sync views</label>
+      </div>
       <p id="message" role="status">Choose two images to compare.</p>
+      <div id="viewer" class="viewports">
+        <section data-view="A" class="viewport" aria-label="Image A viewer">
+          <div class="view-bar"><h2>Image A</h2><div class="camera-tools">
+            <button type="button" data-camera="out" aria-label="Zoom out A">−</button>
+            <button type="button" data-camera="in" aria-label="Zoom in A">+</button>
+            <button type="button" data-camera="fit">Fit</button>
+            <button type="button" data-camera="actual">1:1</button>
+            <button type="button" data-camera="reset">Reset</button>
+            <output class="zoom"></output>
+          </div></div>
+          <canvas aria-label="Image A comparison canvas"></canvas>
+        </section>
+        <section data-view="B" class="viewport" aria-label="Image B viewer">
+          <div class="view-bar"><h2>Image B</h2><div class="camera-tools">
+            <button type="button" data-camera="out" aria-label="Zoom out B">−</button>
+            <button type="button" data-camera="in" aria-label="Zoom in B">+</button>
+            <button type="button" data-camera="fit">Fit</button>
+            <button type="button" data-camera="actual">1:1</button>
+            <button type="button" data-camera="reset">Reset</button>
+            <output class="zoom"></output>
+          </div></div>
+          <canvas aria-label="Image B comparison canvas"></canvas>
+        </section>
+      </div>
     </section>
   </main>
   <script type="module" src="js/app.js"></script>
