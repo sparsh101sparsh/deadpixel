@@ -66,6 +66,11 @@
         <output for="wipe" id="wipe-value">50%</output>
         <button type="button" id="wipe-reset">Reset divider</button>
       </div>
+      <div class="controls">
+        <label>Threshold <input id="threshold" type="range" min="0" max="255" value="12" aria-describedby="threshold-help"></label>
+        <output for="threshold" id="threshold-value">12</output>
+        <span id="threshold-help">Pixels with a difference above this value count as changed.</span>
+      </div>
       <p id="message" role="status">Choose two images to compare.</p>
       <div id="viewer" class="viewports">
         <section data-view="A" class="viewport" aria-label="Image A viewer">
@@ -102,6 +107,20 @@
           <canvas aria-label="Combined comparison canvas"></canvas>
         </section>
       </div>
+      <section id="results" class="panel" aria-labelledby="results-title">
+        <h2 id="results-title">Pixel statistics</h2>
+        <p id="analysis-state" role="status">Choose two images to calculate differences.</p>
+        <dl id="stats" class="stat-grid" hidden>
+          <div><dt>Total pixels</dt><dd id="stat-total"></dd></div>
+          <div><dt>Changed pixels</dt><dd id="stat-changed"></dd></div>
+          <div><dt>Unchanged pixels</dt><dd id="stat-unchanged"></dd></div>
+          <div><dt>Changed pixel share</dt><dd id="stat-changedShare"></dd></div>
+          <div><dt>Unchanged pixel share</dt><dd id="stat-unchangedShare"></dd></div>
+          <div><dt>Average difference</dt><dd id="stat-average"></dd></div>
+          <div><dt>Maximum difference</dt><dd id="stat-max"></dd></div>
+          <div><dt>Threshold</dt><dd id="stat-threshold"></dd></div>
+        </dl>
+      </section>
     </section>
   </main>
   <script type="module" src="js/app.js"></script>

@@ -1,10 +1,17 @@
+import { compareImages } from "./analysis-job.js";
+import { summarize } from "./comparison-engine.js";
 import { describePlan, planImages } from "./image-normalizer.js";
 import { createViewer } from "./comparison-viewer.js";
 import { loadImage, paintThumbnail } from "./image-loader.js";
-import { byId, fileSize } from "./utilities.js";
+import { byId, fileSize, integer } from "./utilities.js";
 
 const images = { A: null, B: null };
 const slots = new Map();
+let analysis;
+let result;
+let stats;
+const threshold = byId("threshold");
+threshold.addEventListener("input", showStatistics);
 const viewer = createViewer(byId("viewer"), value => {
   byId("wipe").value = value;
   updateWipe();
@@ -125,6 +132,12 @@ function updateSlot(key) {
 }
 
 function updateComparison() {
+  analysis?.stop();
+  analysis = null;
+  result = null;
+  stats = null;
+  showStatistics();
+  byId("analysis-state").textContent = "Choose two images to calculate differences.";
   const ready = Boolean(images.A && images.B);
   byId("swap").disabled = !ready;
   try {
@@ -133,9 +146,33 @@ function updateComparison() {
     byId("message").textContent = ready
       ? describePlan(plan, alignment.value)
       : "Choose two images to compare.";
+    if (ready) {
+      byId("analysis-state").textContent = "Comparing pixels…";
+      analysis = compareImages(images, plan, value => {
+        result = value;
+        byId("analysis-state").textContent = "Measured on the full comparison canvas.";
+        showStatistics();
+      }, error => {
+        byId("analysis-state").textContent = "Couldn't compare images. " + error.message;
+      });
+    }
   } catch (error) {
     viewer.setScene(images, null);
     byId("message").textContent = error.message + " Choose Resize to match or smaller images.";
+  }
+}
+
+function showStatistics() {
+  const limit = Number(threshold.value);
+  byId("threshold-value").value = limit;
+  byId("stats").hidden = !result;
+  if (!result) return;
+  stats = summarize(result.histogram, limit);
+  for (const [key, value] of Object.entries(stats)) {
+    const formatted = key.endsWith("Share") ? value.toFixed(2) + "%"
+      : key === "average" ? value.toFixed(2)
+      : integer.format(value);
+    byId("stat-" + key).textContent = formatted;
   }
 }
 

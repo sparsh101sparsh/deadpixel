@@ -3,8 +3,6 @@ import { validateSize } from "./utilities.js";
 export function planImages(entries, mode) {
   const present = Object.values(entries).filter(Boolean);
   if (!present.length) return null;
-  // const clamped = Math.min(A.width, B.width);
-  // padding still needs shared canvas dimensions across both modes
   const dimension = mode === "resize" ? Math.min : Math.max;
   const width = dimension(...present.map(entry => entry.width));
   const height = dimension(...present.map(entry => entry.height));
@@ -34,4 +32,18 @@ export function describePlan(plan, mode) {
     resize: "Both images are stretched to the smaller width and height. Interpolation and aspect ratio changes can affect results.",
   };
   return plan.width + " × " + plan.height + " comparison pixels. " + note[mode];
+}
+
+export function readPixels(entry, plan, key) {
+  const canvas = document.createElement("canvas");
+  canvas.width = plan.width;
+  canvas.height = plan.height;
+  try {
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    const { x, y, width, height } = plan.placements[key];
+    context.drawImage(entry.source, x, y, width, height);
+    return context.getImageData(0, 0, canvas.width, canvas.height).data;
+  } finally {
+    canvas.width = canvas.height = 0;
+  }
 }
