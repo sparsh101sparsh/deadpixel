@@ -17,3 +17,46 @@ export function resizeCanvas(canvas) {
   context.clearRect(0, 0, width, height);
   return { context, width, height };
 }
+
+export function paintScene(context, scene) {
+  const { images, plan, kind, opacity, wipe, width, height, x, y, scale } = scene;
+
+  function image(key) {
+    const entry = images[key];
+    const area = plan.placements[key];
+    if (!area) return;
+    context.save();
+    context.translate(x, y);
+    context.scale(scale, scale);
+    context.imageSmoothingEnabled = scale < 1 || entry.width !== area.width || entry.height !== area.height;
+    drawImage(context, entry, area);
+    context.restore();
+  }
+
+  if (kind === "overlay") {
+    context.save();
+    context.globalAlpha = 1 - opacity;
+    if (opacity < 1) image("A");
+    context.globalCompositeOperation = "lighter";
+    context.globalAlpha = opacity;
+    if (opacity > 0) image("B");
+    context.restore();
+  } else if (kind === "wipe") {
+    const divider = width * wipe;
+    for (const [key, start, end] of [["A", 0, divider], ["B", divider, width]]) {
+      context.save();
+      context.beginPath();
+      context.rect(start, 0, end - start, height);
+      context.clip();
+      image(key);
+      context.restore();
+    }
+    if (scene.showDivider && divider > 0 && divider < width) {
+      context.fillStyle = "#e5e5e5";
+      context.fillRect(divider - 1, 0, 2, height);
+      context.fillRect(divider - 5, height / 2 - 15, 10, 30);
+    }
+  } else {
+    image(kind);
+  }
+}

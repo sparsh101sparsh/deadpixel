@@ -1,10 +1,45 @@
+import { describePlan, planImages } from "./image-normalizer.js";
 import { createViewer } from "./comparison-viewer.js";
 import { loadImage, paintThumbnail } from "./image-loader.js";
 import { byId, fileSize } from "./utilities.js";
 
 const images = { A: null, B: null };
 const slots = new Map();
-const viewer = createViewer(byId("viewer"));
+const viewer = createViewer(byId("viewer"), value => {
+  byId("wipe").value = value;
+  updateWipe();
+});
+const alignment = byId("alignment");
+const mode = byId("mode");
+alignment.addEventListener("change", updateComparison);
+mode.addEventListener("change", updateMode);
+
+function updateMode() {
+  byId("overlay-controls").hidden = mode.value !== "overlay";
+  byId("wipe-controls").hidden = mode.value !== "wipe";
+  byId("combined-title").textContent = mode.selectedOptions[0].textContent;
+  viewer.setMode(mode.value);
+}
+
+function updateOpacity() {
+  const value = Number(byId("opacity").value);
+  byId("opacity-value").value = value + "%";
+  viewer.setOpacity(value / 100);
+}
+
+function updateWipe() {
+  const value = Number(byId("wipe").value);
+  byId("wipe-value").value = value + "%";
+  viewer.setWipe(value / 100);
+}
+
+for (const [key, update] of [["opacity", updateOpacity], ["wipe", updateWipe]]) {
+  byId(key).addEventListener("input", update);
+  byId(key + "-reset").addEventListener("click", () => {
+    byId(key).value = 50;
+    update();
+  });
+}
 const sync = byId("sync");
 
 sync.addEventListener("change", () => viewer.setSync(sync.checked));
@@ -90,12 +125,18 @@ function updateSlot(key) {
 }
 
 function updateComparison() {
-  viewer.setScene(images);
   const ready = Boolean(images.A && images.B);
   byId("swap").disabled = !ready;
-  byId("message").textContent = ready
-    ? "Drag a canvas to pan. Use 1:1 for actual size."
-    : "Choose two images to compare.";
+  try {
+    const plan = planImages(images, alignment.value);
+    viewer.setScene(images, plan);
+    byId("message").textContent = ready
+      ? describePlan(plan, alignment.value)
+      : "Choose two images to compare.";
+  } catch (error) {
+    viewer.setScene(images, null);
+    byId("message").textContent = error.message + " Choose Resize to match or smaller images.";
+  }
 }
 
 updateComparison();

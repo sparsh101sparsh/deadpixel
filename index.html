@@ -41,6 +41,30 @@
       <div class="controls">
         <button type="button" id="swap" disabled>Swap A and B</button>
         <label><input type="checkbox" id="sync" checked> Sync views</label>
+        <label>Alignment
+          <select id="alignment">
+            <option value="original">Original dimensions</option>
+            <option value="fit">Fit to common canvas</option>
+            <option value="resize">Resize to match</option>
+          </select>
+        </label>
+        <label>View
+          <select id="mode">
+            <option value="side">Side by side</option>
+            <option value="overlay">Overlay</option>
+            <option value="wipe">Wipe</option>
+          </select>
+        </label>
+      </div>
+      <div class="controls" id="overlay-controls" hidden>
+        <label>Image B opacity <input id="opacity" type="range" min="0" max="100" value="50"></label>
+        <output for="opacity" id="opacity-value">50%</output>
+        <button type="button" id="opacity-reset">Reset opacity</button>
+      </div>
+      <div class="controls" id="wipe-controls" hidden>
+        <label>Wipe position <input id="wipe" type="range" min="0" max="100" value="50"></label>
+        <output for="wipe" id="wipe-value">50%</output>
+        <button type="button" id="wipe-reset">Reset divider</button>
       </div>
       <p id="message" role="status">Choose two images to compare.</p>
       <div id="viewer" class="viewports">
@@ -65,6 +89,17 @@
             <output class="zoom"></output>
           </div></div>
           <canvas aria-label="Image B comparison canvas"></canvas>
+        </section>
+        <section data-view="combined" class="viewport" aria-label="Combined viewer" hidden>
+          <div class="view-bar"><h2 id="combined-title">Overlay</h2><div class="camera-tools">
+            <button type="button" data-camera="out" aria-label="Zoom out combined view">−</button>
+            <button type="button" data-camera="in" aria-label="Zoom in combined view">+</button>
+            <button type="button" data-camera="fit">Fit</button>
+            <button type="button" data-camera="actual">1:1</button>
+            <button type="button" data-camera="reset">Reset</button>
+            <output class="zoom"></output>
+          </div></div>
+          <canvas aria-label="Combined comparison canvas"></canvas>
         </section>
       </div>
     </section>

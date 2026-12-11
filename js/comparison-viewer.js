@@ -1,9 +1,13 @@
-import { drawImage, resizeCanvas } from "./canvas-manager.js";
+import { paintScene, resizeCanvas } from "./canvas-manager.js";
 import { clamp } from "./utilities.js";
 
-export function createViewer(root) {
+export function createViewer(root, moveWipe) {
   const views = new Map();
   let images = {};
+  let plan;
+  let mode = "side";
+  let opacity = .5;
+  let wipe = .5;
   let width = 0;
   let height = 0;
   let sync = true;
@@ -45,13 +49,11 @@ export function createViewer(root) {
       const scale = zoom(view, w, h);
       view.output.value = width ? Math.round(scale * 100) + "%" : "";
       if (!width) continue;
-      context.save();
-      context.translate(w / 2, h / 2);
-      context.scale(scale, scale);
-      context.translate(-view.x, -view.y);
-      context.imageSmoothingEnabled = scale < 1;
-      drawImage(context, images[view.key]);
-      context.restore();
+      paintScene(context, {
+        images, plan, kind: view.key === "combined" ? mode : view.key, opacity, wipe,
+        width: w, height: h, scale, x: w / 2 - view.x * scale, y: h / 2 - view.y * scale,
+        showDivider: true,
+      });
     }
   }
 
@@ -79,13 +81,20 @@ export function createViewer(root) {
     }
     view.canvas.addEventListener("pointerdown", event => {
       if (!width || view.gesture || event.button !== 0) return;
-      view.gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      const box = view.canvas.getBoundingClientRect();
+      const divider = view.key === "combined" && mode === "wipe" &&
+        Math.abs(event.clientX - box.left - box.width * wipe) < 20;
+      view.gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, divider };
       view.canvas.setPointerCapture(event.pointerId);
     });
     view.canvas.addEventListener("pointermove", event => {
       const gesture = view.gesture;
       if (gesture?.id !== event.pointerId) return;
       const box = view.canvas.getBoundingClientRect();
+      if (gesture.divider) {
+        moveWipe(Math.round(100 * clamp((event.clientX - box.left) / box.width, 0, 1)));
+        return;
+      }
       const scale = zoom(view, box.width, box.height);
       view.x = clamp(view.x - (event.clientX - gesture.x) / scale, 0, width);
       view.y = clamp(view.y - (event.clientY - gesture.y) / scale, 0, height);
@@ -99,16 +108,24 @@ export function createViewer(root) {
   new ResizeObserver(schedule).observe(root);
 
   return {
-    setScene(entries) {
+    setScene(entries, nextPlan) {
       images = { ...entries };
-      width = Math.max(entries.A?.width ?? 0, entries.B?.width ?? 0);
-      height = Math.max(entries.A?.height ?? 0, entries.B?.height ?? 0);
+      plan = nextPlan;
+      width = plan?.width ?? 0;
+      height = plan?.height ?? 0;
       for (const view of views.values()) {
         reset(view);
         for (const button of view.element.querySelectorAll("[data-camera]")) button.disabled = !width;
       }
       schedule();
     },
+    setMode(value) {
+      mode = value;
+      for (const view of views.values()) view.element.hidden = (view.key === "combined") === (mode === "side");
+      schedule();
+    },
+    setOpacity(value) { opacity = value; schedule(); },
+    setWipe(value) { wipe = value; schedule(); },
     setSync(enabled) {
       sync = enabled;
       if (sync && lastView) update(lastView);
