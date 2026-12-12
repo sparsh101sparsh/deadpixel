@@ -53,6 +53,7 @@
             <option value="side">Side by side</option>
             <option value="overlay">Overlay</option>
             <option value="wipe">Wipe</option>
+            <option value="difference">Difference</option>
           </select>
         </label>
       </div>
@@ -65,6 +66,20 @@
         <label>Wipe position <input id="wipe" type="range" min="0" max="100" value="50"></label>
         <output for="wipe" id="wipe-value">50%</output>
         <button type="button" id="wipe-reset">Reset divider</button>
+      </div>
+      <div class="controls" id="difference-controls" hidden>
+        <label>Difference style
+          <select id="style">
+            <option value="highlight">Highlight</option>
+            <option value="heat">Heatmap</option>
+            <option value="gray">Grayscale</option>
+            <option value="layer">Transparent layer</option>
+          </select>
+        </label>
+        <label>Highlight color <input id="color" type="color" value="#f15b49"></label>
+        <label>Heat intensity <input id="heat" type="range" min="25" max="200" value="100"></label>
+        <output for="heat" id="heat-value">100%</output>
+        <span id="render-state" role="status"></span>
       </div>
       <div class="controls">
         <label>Threshold <input id="threshold" type="range" min="0" max="255" value="12" aria-describedby="threshold-help"></label>

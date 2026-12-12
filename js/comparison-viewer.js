@@ -6,6 +6,7 @@ export function createViewer(root, moveWipe) {
   let images = {};
   let plan;
   let mode = "side";
+  let difference;
   let opacity = .5;
   let wipe = .5;
   let width = 0;
@@ -50,7 +51,7 @@ export function createViewer(root, moveWipe) {
       view.output.value = width ? Math.round(scale * 100) + "%" : "";
       if (!width) continue;
       paintScene(context, {
-        images, plan, kind: view.key === "combined" ? mode : view.key, opacity, wipe,
+        images, plan, difference, kind: view.key === "combined" ? mode : view.key, opacity, wipe,
         width: w, height: h, scale, x: w / 2 - view.x * scale, y: h / 2 - view.y * scale,
         showDivider: true,
       });
@@ -124,6 +125,7 @@ export function createViewer(root, moveWipe) {
       for (const view of views.values()) view.element.hidden = (view.key === "combined") === (mode === "side");
       schedule();
     },
+    setDifference(canvas) { difference = canvas; schedule(); },
     setOpacity(value) { opacity = value; schedule(); },
     setWipe(value) { wipe = value; schedule(); },
     setSync(enabled) {

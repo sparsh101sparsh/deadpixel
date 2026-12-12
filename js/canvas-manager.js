@@ -33,7 +33,13 @@ export function paintScene(context, scene) {
     context.restore();
   }
 
-  if (kind === "overlay") {
+  if (kind === "difference") {
+    if (!scene.difference) return;
+    context.save();
+    context.imageSmoothingEnabled = scale < 1;
+    context.drawImage(scene.difference, x, y, plan.width * scale, plan.height * scale);
+    context.restore();
+  } else if (kind === "overlay") {
     context.save();
     context.globalAlpha = 1 - opacity;
     if (opacity < 1) image("A");

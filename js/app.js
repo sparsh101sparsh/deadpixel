@@ -1,4 +1,5 @@
 import { compareImages } from "./analysis-job.js";
+import { createDifferenceCanvas } from "./difference-renderer.js";
 import { summarize } from "./comparison-engine.js";
 import { describePlan, planImages } from "./image-normalizer.js";
 import { createViewer } from "./comparison-viewer.js";
@@ -10,8 +11,15 @@ const slots = new Map();
 let analysis;
 let result;
 let stats;
+let difference;
+let renderTimer;
+let currentPlan;
 const threshold = byId("threshold");
-threshold.addEventListener("input", showStatistics);
+threshold.addEventListener("input", () => {
+  showStatistics();
+  scheduleDifference();
+});
+for (const key of ["style", "color", "heat"]) byId(key).addEventListener("input", scheduleDifference);
 const viewer = createViewer(byId("viewer"), value => {
   byId("wipe").value = value;
   updateWipe();
@@ -24,6 +32,7 @@ mode.addEventListener("change", updateMode);
 function updateMode() {
   byId("overlay-controls").hidden = mode.value !== "overlay";
   byId("wipe-controls").hidden = mode.value !== "wipe";
+  byId("difference-controls").hidden = mode.value !== "difference";
   byId("combined-title").textContent = mode.selectedOptions[0].textContent;
   viewer.setMode(mode.value);
 }
@@ -132,6 +141,9 @@ function updateSlot(key) {
 }
 
 function updateComparison() {
+  clearTimeout(renderTimer);
+  releaseDifference();
+  currentPlan = null;
   analysis?.stop();
   analysis = null;
   result = null;
@@ -142,6 +154,7 @@ function updateComparison() {
   byId("swap").disabled = !ready;
   try {
     const plan = planImages(images, alignment.value);
+    currentPlan = plan;
     viewer.setScene(images, plan);
     byId("message").textContent = ready
       ? describePlan(plan, alignment.value)
@@ -152,8 +165,10 @@ function updateComparison() {
         result = value;
         byId("analysis-state").textContent = "Measured on the full comparison canvas.";
         showStatistics();
+        scheduleDifference();
       }, error => {
-        byId("analysis-state").textContent = "Couldn't compare images. " + error.message;
+        const target = result ? "render-state" : "analysis-state";
+        byId(target).textContent = error.message;
       });
     }
   } catch (error) {
@@ -174,6 +189,36 @@ function showStatistics() {
       : integer.format(value);
     byId("stat-" + key).textContent = formatted;
   }
+}
+
+function releaseDifference() {
+  if (difference) difference.width = difference.height = 0;
+  difference = null;
+  viewer.setDifference(null);
+  byId("render-state").textContent = "";
+}
+
+function renderOptions() {
+  return {
+    style: byId("style").value,
+    color: byId("color").value,
+    heat: Number(byId("heat").value),
+    threshold: Number(threshold.value),
+  };
+}
+
+function scheduleDifference() {
+  clearTimeout(renderTimer);
+  byId("heat-value").value = byId("heat").value + "%";
+  if (!result) return;
+  byId("render-state").textContent = "Rendering…";
+  renderTimer = setTimeout(() => {
+    analysis.request("render", renderOptions(), pixels => {
+      releaseDifference();
+      difference = createDifferenceCanvas(pixels, currentPlan);
+      viewer.setDifference(difference);
+    });
+  }, 90);
 }
 
 updateComparison();
