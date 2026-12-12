@@ -1,7 +1,7 @@
 import { paintScene, resizeCanvas } from "./canvas-manager.js";
 import { clamp } from "./utilities.js";
 
-export function createViewer(root, moveWipe) {
+export function createViewer(root, moveWipe, inspect) {
   const views = new Map();
   let images = {};
   let plan;
@@ -14,6 +14,7 @@ export function createViewer(root, moveWipe) {
   let sync = true;
   let frame = 0;
   let lastView;
+  let cursorFrame = 0;
 
   function reset(view) {
     view.x = width / 2;
@@ -90,13 +91,20 @@ export function createViewer(root, moveWipe) {
     });
     view.canvas.addEventListener("pointermove", event => {
       const gesture = view.gesture;
-      if (gesture?.id !== event.pointerId) return;
       const box = view.canvas.getBoundingClientRect();
+      const scale = zoom(view, box.width, box.height);
+      if (!gesture && width) {
+        const x = Math.floor(view.x + (event.clientX - box.left - box.width / 2) / scale);
+        const y = Math.floor(view.y + (event.clientY - box.top - box.height / 2) / scale);
+        cancelAnimationFrame(cursorFrame);
+        cursorFrame = requestAnimationFrame(() => inspect(x, y));
+        return;
+      }
+      if (gesture?.id !== event.pointerId) return;
       if (gesture.divider) {
         moveWipe(Math.round(100 * clamp((event.clientX - box.left) / box.width, 0, 1)));
         return;
       }
-      const scale = zoom(view, box.width, box.height);
       view.x = clamp(view.x - (event.clientX - gesture.x) / scale, 0, width);
       view.y = clamp(view.y - (event.clientY - gesture.y) / scale, 0, height);
       gesture.x = event.clientX;
@@ -110,6 +118,7 @@ export function createViewer(root, moveWipe) {
 
   return {
     setScene(entries, nextPlan) {
+      cancelAnimationFrame(cursorFrame);
       images = { ...entries };
       plan = nextPlan;
       width = plan?.width ?? 0;

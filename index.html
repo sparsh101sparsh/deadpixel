@@ -136,6 +136,21 @@
           <div><dt>Threshold</dt><dd id="stat-threshold"></dd></div>
         </dl>
       </section>
+      <section class="panel" aria-labelledby="inspector-title">
+        <h2 id="inspector-title">Pixel inspector</h2>
+        <p id="pixel-note">Move over a comparison canvas or enter a comparison coordinate.</p>
+        <form id="pixel-form" class="controls">
+          <label>X <input type="number" id="pixel-x" min="0" step="1" required></label>
+          <label>Y <input type="number" id="pixel-y" min="0" step="1" required></label>
+          <button type="submit">Inspect pixel</button>
+        </form>
+        <dl id="pixel-readout" class="stat-grid" hidden>
+          <div><dt>Comparison pixel</dt><dd id="pixel-position"></dd></div>
+          <div><dt>A sample / source</dt><dd id="pixel-a"></dd></div>
+          <div><dt>B sample / source</dt><dd id="pixel-b"></dd></div>
+          <div><dt>Difference / status</dt><dd id="pixel-score"></dd></div>
+        </dl>
+      </section>
     </section>
   </main>
   <script type="module" src="js/app.js"></script>

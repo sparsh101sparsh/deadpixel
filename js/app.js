@@ -1,3 +1,4 @@
+import { createInspector } from "./pixel-inspector.js";
 import { compareImages } from "./analysis-job.js";
 import { createDifferenceCanvas } from "./difference-renderer.js";
 import { summarize } from "./comparison-engine.js";
@@ -20,10 +21,11 @@ threshold.addEventListener("input", () => {
   scheduleDifference();
 });
 for (const key of ["style", "color", "heat"]) byId(key).addEventListener("input", scheduleDifference);
+const inspector = createInspector();
 const viewer = createViewer(byId("viewer"), value => {
   byId("wipe").value = value;
   updateWipe();
-});
+}, inspector.inspect);
 const alignment = byId("alignment");
 const mode = byId("mode");
 alignment.addEventListener("change", updateComparison);
@@ -144,6 +146,7 @@ function updateComparison() {
   clearTimeout(renderTimer);
   releaseDifference();
   currentPlan = null;
+  inspector.setComparison(null);
   analysis?.stop();
   analysis = null;
   result = null;
@@ -163,6 +166,7 @@ function updateComparison() {
       byId("analysis-state").textContent = "Comparing pixels…";
       analysis = compareImages(images, plan, value => {
         result = value;
+        inspector.setComparison(result, plan, images);
         byId("analysis-state").textContent = "Measured on the full comparison canvas.";
         showStatistics();
         scheduleDifference();
@@ -180,6 +184,7 @@ function updateComparison() {
 function showStatistics() {
   const limit = Number(threshold.value);
   byId("threshold-value").value = limit;
+  inspector.setThreshold(limit);
   byId("stats").hidden = !result;
   if (!result) return;
   stats = summarize(result.histogram, limit);
