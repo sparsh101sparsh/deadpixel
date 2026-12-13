@@ -7,6 +7,8 @@ export function createViewer(root, moveWipe, inspect) {
   let plan;
   let mode = "side";
   let difference;
+  let boxes = [];
+  let selected;
   let opacity = .5;
   let wipe = .5;
   let width = 0;
@@ -51,11 +53,21 @@ export function createViewer(root, moveWipe, inspect) {
       const scale = zoom(view, w, h);
       view.output.value = width ? Math.round(scale * 100) + "%" : "";
       if (!width) continue;
+      const x = w / 2 - view.x * scale;
+      const y = h / 2 - view.y * scale;
       paintScene(context, {
         images, plan, difference, kind: view.key === "combined" ? mode : view.key, opacity, wipe,
-        width: w, height: h, scale, x: w / 2 - view.x * scale, y: h / 2 - view.y * scale,
+        width: w, height: h, scale, x, y,
         showDivider: true,
       });
+      if (view.key === "combined" && mode === "difference") {
+        for (const box of boxes) {
+          context.strokeStyle = box === selected ? "#fff" : "#bde1ff";
+          context.lineWidth = box === selected ? 2 : 1;
+          context.strokeRect(x + box.x * scale, y + box.y * scale,
+            Math.max(2, box.width * scale), Math.max(2, box.height * scale));
+        }
+      }
     }
   }
 
@@ -133,6 +145,19 @@ export function createViewer(root, moveWipe, inspect) {
       mode = value;
       for (const view of views.values()) view.element.hidden = (view.key === "combined") === (mode === "side");
       schedule();
+    },
+    setRegions(regions, region) {
+      boxes = regions;
+      selected = region;
+      schedule();
+    },
+    focusRegion(region) {
+      const view = views.get("combined");
+      const box = view.canvas.getBoundingClientRect();
+      view.x = region.x + region.width / 2;
+      view.y = region.y + region.height / 2;
+      view.scale = clamp(Math.min(box.width / region.width, box.height / region.height) * .65, .005, 32);
+      update(view);
     },
     setDifference(canvas) { difference = canvas; schedule(); },
     setOpacity(value) { opacity = value; schedule(); },

@@ -41,7 +41,7 @@ export function compareImages(images, plan, resolve, reject) {
           } else {
             const completed = running;
             running = null;
-            if (!pending.has(data.kind)) completed.callback(data.value);
+            if (!pending.has(data.kind)) completed.callback(data.value, completed.options);
             pump();
           }
         } catch (error) {

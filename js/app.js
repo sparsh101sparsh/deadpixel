@@ -1,3 +1,4 @@
+import { createRegionPanel } from "./regions-panel.js";
 import { createInspector } from "./pixel-inspector.js";
 import { compareImages } from "./analysis-job.js";
 import { createDifferenceCanvas } from "./difference-renderer.js";
@@ -19,6 +20,7 @@ const threshold = byId("threshold");
 threshold.addEventListener("input", () => {
   showStatistics();
   scheduleDifference();
+  regions.refresh();
 });
 for (const key of ["style", "color", "heat"]) byId(key).addEventListener("input", scheduleDifference);
 const inspector = createInspector();
@@ -26,6 +28,11 @@ const viewer = createViewer(byId("viewer"), value => {
   byId("wipe").value = value;
   updateWipe();
 }, inspector.inspect);
+const regions = createRegionPanel(viewer, region => {
+  mode.value = "difference";
+  updateMode();
+  viewer.focusRegion(region);
+});
 const alignment = byId("alignment");
 const mode = byId("mode");
 alignment.addEventListener("change", updateComparison);
@@ -149,6 +156,7 @@ function updateComparison() {
   inspector.setComparison(null);
   analysis?.stop();
   analysis = null;
+  regions.setComparison(null);
   result = null;
   stats = null;
   showStatistics();
@@ -170,9 +178,13 @@ function updateComparison() {
         byId("analysis-state").textContent = "Measured on the full comparison canvas.";
         showStatistics();
         scheduleDifference();
+        regions.setComparison(options => {
+          analysis.request("regions", { ...options, threshold: Number(threshold.value), height: plan.height, width: plan.width }, regions.show);
+        });
       }, error => {
         const target = result ? "render-state" : "analysis-state";
         byId(target).textContent = error.message;
+        regions.setComparison(null);
       });
     }
   } catch (error) {

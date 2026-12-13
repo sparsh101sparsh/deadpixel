@@ -36,3 +36,8 @@ input[type="range"] { accent-color: var(--accent); max-width: 100%; }
 .stat-grid > div { padding: 6px 8px; border-left: 1px solid var(--border); }
 .stat-grid dt { color: var(--muted); font-size: .8rem; }
 .stat-grid dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+#region-list { padding-left: 2.6em; }
+.region-list:empty { display: none; }
+.region-list li { margin-block: 4px; }
+.region-list button { width: 100%; text-align: left; font-variant-numeric: tabular-nums; }
+#regions-state, #render-state { font-size: .83rem; color: var(--muted); }

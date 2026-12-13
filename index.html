@@ -136,6 +136,17 @@
           <div><dt>Threshold</dt><dd id="stat-threshold"></dd></div>
         </dl>
       </section>
+      <section id="regions" class="panel" aria-labelledby="regions-title">
+        <h2 id="regions-title">Changed regions</h2>
+        <p>Each region is a group of touching changed pixels. Boxes show the current page of regions.</p>
+        <div class="controls">
+          <label>Minimum region pixels <input id="minimum" type="number" value="4" min="1" max="12582912"></label>
+          <button type="button" id="regions-prev" disabled>Previous regions</button>
+          <button type="button" id="regions-next" disabled>Next regions</button>
+          <span id="regions-state" role="status"></span>
+        </div>
+        <ol id="region-list" class="region-list"></ol>
+      </section>
       <section class="panel" aria-labelledby="inspector-title">
         <h2 id="inspector-title">Pixel inspector</h2>
         <p id="pixel-note">Move over a comparison canvas or enter a comparison coordinate.</p>
