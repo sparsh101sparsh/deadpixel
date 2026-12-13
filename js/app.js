@@ -1,3 +1,4 @@
+import { createExports } from "./export-manager.js";
 import { createHistory } from "./history-manager.js";
 import { createRegionPanel } from "./regions-panel.js";
 import { createInspector } from "./pixel-inspector.js";
@@ -16,6 +17,8 @@ let result;
 let stats;
 let difference;
 let renderTimer;
+let renderVersion = 0;
+let differenceReady = false;
 let currentPlan;
 const threshold = byId("threshold");
 threshold.addEventListener("input", () => {
@@ -37,6 +40,7 @@ const regions = createRegionPanel(viewer, region => {
 const alignment = byId("alignment");
 const mode = byId("mode");
 const history = createHistory(historySnapshot, restoreComparison);
+const exports = createExports(exportSnapshot);
 const navigation = document.querySelectorAll("[data-page]");
 
 function openPage(name) {
@@ -58,6 +62,7 @@ function updateMode() {
   byId("difference-controls").hidden = mode.value !== "difference";
   byId("combined-title").textContent = mode.selectedOptions[0].textContent;
   viewer.setMode(mode.value);
+  exports.refresh();
 }
 
 function updateOpacity() {
@@ -165,6 +170,8 @@ function updateSlot(key) {
 
 function updateComparison() {
   clearTimeout(renderTimer);
+  renderVersion++;
+  differenceReady = false;
   releaseDifference();
   currentPlan = null;
   inspector.setComparison(null);
@@ -174,6 +181,7 @@ function updateComparison() {
   result = null;
   stats = null;
   history.setReady(false);
+  exports.refresh();
   showStatistics();
   byId("analysis-state").textContent = "Choose two images to calculate differences.";
   const ready = Boolean(images.A && images.B);
@@ -193,6 +201,7 @@ function updateComparison() {
         byId("analysis-state").textContent = "Measured on the full comparison canvas.";
         showStatistics();
         history.setReady(true);
+        exports.refresh();
         scheduleDifference();
         regions.setComparison(options => {
           analysis.request("regions", { ...options, threshold: Number(threshold.value), height: plan.height, width: plan.width }, regions.show);
@@ -244,12 +253,18 @@ function scheduleDifference() {
   clearTimeout(renderTimer);
   byId("heat-value").value = byId("heat").value + "%";
   if (!result) return;
+  const version = ++renderVersion;
+  differenceReady = false;
+  exports.refresh();
   byId("render-state").textContent = "Rendering…";
   renderTimer = setTimeout(() => {
     analysis.request("render", renderOptions(), pixels => {
+      if (version !== renderVersion) return;
       releaseDifference();
       difference = createDifferenceCanvas(pixels, currentPlan);
       viewer.setDifference(difference);
+      differenceReady = true;
+      exports.refresh();
     });
   }, 90);
 }
@@ -271,6 +286,25 @@ function historySnapshot() {
       wipe: Number(byId("wipe").value),
       sync: sync.checked,
     },
+  };
+}
+
+function exportSnapshot() {
+  if (!stats) return null;
+  const metadata = {
+    imageA: images.A.name, imageB: images.B.name,
+    date: new Date().toISOString(),
+    mode: mode.value, alignment: alignment.value,
+    width: currentPlan.width, height: currentPlan.height,
+    ...stats,
+  };
+  return {
+    metadata,
+    images,
+    plan: currentPlan,
+    difference: differenceReady ? difference : null,
+    scores: result.scores,
+    options: { ...renderOptions(), opacity: Number(byId("opacity").value) / 100, wipe: Number(byId("wipe").value) / 100 },
   };
 }
 

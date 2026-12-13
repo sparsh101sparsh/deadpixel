@@ -166,6 +166,16 @@
           <div><dt>Difference / status</dt><dd id="pixel-score"></dd></div>
         </dl>
       </section>
+      <section class="panel" aria-labelledby="export-title">
+        <h2 id="export-title">Export comparison</h2>
+        <div class="controls" id="export-actions">
+          <button type="button" data-export="difference" disabled>Difference PNG</button>
+          <button type="button" data-export="view" disabled>Selected view PNG</button>
+          <button type="button" data-export="json" disabled>Statistics JSON</button>
+          <button type="button" data-export="html" disabled>HTML report</button>
+        </div>
+        <p id="export-state" role="status"></p>
+      </section>
       <section class="panel" aria-labelledby="save-title">
         <h2 id="save-title">Save comparison</h2>
         <div class="controls">

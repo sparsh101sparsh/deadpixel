@@ -47,3 +47,4 @@ input[type="range"] { accent-color: var(--accent); max-width: 100%; }
 #history-list { list-style: none; padding: 0; }
 #history-list li { border-top: 1px solid var(--border); padding-block: 10px; overflow-wrap: anywhere; }
 #history-list li p { color: var(--muted); margin-top: 3px; }
+#export-state { margin-top: 6px; color: var(--muted); }
