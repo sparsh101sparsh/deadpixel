@@ -1,3 +1,4 @@
+import { createHistory } from "./history-manager.js";
 import { createRegionPanel } from "./regions-panel.js";
 import { createInspector } from "./pixel-inspector.js";
 import { compareImages } from "./analysis-job.js";
@@ -35,6 +36,19 @@ const regions = createRegionPanel(viewer, region => {
 });
 const alignment = byId("alignment");
 const mode = byId("mode");
+const history = createHistory(historySnapshot, restoreComparison);
+const navigation = document.querySelectorAll("[data-page]");
+
+function openPage(name) {
+  for (const button of navigation) {
+    const selected = button.dataset.page === name;
+    button.setAttribute("aria-pressed", String(selected));
+    byId(button.dataset.page).hidden = !selected;
+  }
+  if (name === "history") history.refresh();
+}
+
+for (const button of navigation) button.addEventListener("click", () => openPage(button.dataset.page));
 alignment.addEventListener("change", updateComparison);
 mode.addEventListener("change", updateMode);
 
@@ -159,6 +173,7 @@ function updateComparison() {
   regions.setComparison(null);
   result = null;
   stats = null;
+  history.setReady(false);
   showStatistics();
   byId("analysis-state").textContent = "Choose two images to calculate differences.";
   const ready = Boolean(images.A && images.B);
@@ -177,6 +192,7 @@ function updateComparison() {
         inspector.setComparison(result, plan, images);
         byId("analysis-state").textContent = "Measured on the full comparison canvas.";
         showStatistics();
+        history.setReady(true);
         scheduleDifference();
         regions.setComparison(options => {
           analysis.request("regions", { ...options, threshold: Number(threshold.value), height: plan.height, width: plan.width }, regions.show);
@@ -236,6 +252,60 @@ function scheduleDifference() {
       viewer.setDifference(difference);
     });
   }, 90);
+}
+
+function historySnapshot() {
+  if (!stats) return null;
+  return {
+    names: [images.A.name, images.B.name],
+    files: [images.A.file, images.B.file],
+    alignment: alignment.value,
+    mode: mode.value,
+    width: currentPlan.width,
+    height: currentPlan.height,
+    stats: { ...stats },
+    appearance: {
+      ...renderOptions(),
+      minimum: Number(byId("minimum").value),
+      opacity: Number(byId("opacity").value),
+      wipe: Number(byId("wipe").value),
+      sync: sync.checked,
+    },
+  };
+}
+
+async function restoreComparison(record) {
+  const revisions = [...slots.values()].map(slot => slot.revision);
+  const decoded = await Promise.allSettled(record.files.map((file, index) => {
+    return loadImage(new File([file], record.names[index], { type: file.type, lastModified: file.lastModified }));
+  }));
+  const failure = decoded.find(item => item.status === "rejected");
+  const superseded = [...slots.values()].some((slot, index) => slot.revision !== revisions[index]);
+  if (failure || superseded) {
+    for (const item of decoded) if (item.status === "fulfilled") item.value.source.close?.();
+    throw new Error(superseded ? "The current uploads changed during restore." : failure.reason.message);
+  }
+
+  for (const [index, key] of ["A", "B"].entries()) {
+    images[key]?.source.close?.();
+    images[key] = decoded[index].value;
+    const slot = slots.get(key);
+    slot.revision++;
+    slot.issue.textContent = "";
+    updateSlot(key);
+  }
+  alignment.value = record.alignment;
+  mode.value = record.mode;
+  for (const key of ["threshold", "style", "color", "heat", "opacity", "wipe", "minimum"]) {
+    byId(key).value = record.appearance[key];
+  }
+  sync.checked = record.appearance.sync;
+  viewer.setSync(sync.checked);
+  openPage("compare");
+  updateMode();
+  updateOpacity();
+  updateWipe();
+  updateComparison();
 }
 
 updateComparison();
