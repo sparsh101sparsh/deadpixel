@@ -1,3 +1,4 @@
+import { bindSettings } from "./settings-manager.js";
 import { createExports } from "./export-manager.js";
 import { createHistory } from "./history-manager.js";
 import { createRegionPanel } from "./regions-panel.js";
@@ -50,6 +51,7 @@ function openPage(name) {
     byId(button.dataset.page).hidden = !selected;
   }
   if (name === "history") history.refresh();
+  if (name === "settings") settings.refresh();
 }
 
 for (const button of navigation) button.addEventListener("click", () => openPage(button.dataset.page));
@@ -82,6 +84,7 @@ for (const [key, update] of [["opacity", updateOpacity], ["wipe", updateWipe]]) 
   byId(key + "-reset").addEventListener("click", () => {
     byId(key).value = 50;
     update();
+    if (key === "opacity") settings.persist();
   });
 }
 const sync = byId("sync");
@@ -341,5 +344,19 @@ async function restoreComparison(record) {
   updateWipe();
   updateComparison();
 }
+
+const settings = bindSettings(changed => {
+  if (changed.has("sync")) viewer.setSync(sync.checked);
+  if (changed.has("opacity")) updateOpacity();
+  if (changed.has("alignment")) {
+    updateComparison();
+    return;
+  }
+  if (changed.has("threshold")) showStatistics();
+  if (["threshold", "color", "heat"].some(key => changed.has(key))) scheduleDifference();
+  if (changed.has("threshold") || changed.has("minimum")) regions.refresh();
+});
+updateOpacity();
+viewer.setSync(sync.checked);
 
 updateComparison();

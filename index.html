@@ -12,6 +12,7 @@
     <nav class="section-nav" aria-label="Workspace">
       <button type="button" data-page="compare" aria-pressed="true">Compare</button>
       <button type="button" data-page="history" aria-pressed="false">History</button>
+      <button type="button" data-page="settings" aria-pressed="false">Settings</button>
     </nav>
   </header>
   <main>
@@ -192,6 +193,34 @@
       </div>
       <p id="history-state" role="status"></p>
       <ul id="history-list"></ul>
+    </section>
+    <section id="settings" hidden aria-labelledby="settings-title" class="panel">
+      <h2 id="settings-title">Comparison settings</h2>
+      <p>Defaults are saved in this browser.</p>
+      <form id="settings-form">
+        <div class="settings-grid">
+          <label>Difference threshold <input type="number" name="threshold" min="0" max="255" required></label>
+          <label>Minimum region pixels <input type="number" name="minimum" min="1" max="12582912" required></label>
+          <label>Highlight color <input type="color" name="color"></label>
+          <label>Heat intensity (%)
+            <input type="number" name="heat" min="25" max="200" required>
+          </label>
+          <label>Overlay opacity (%) <input type="number" name="opacity" min="0" max="100" required></label>
+          <label>Image alignment
+            <select name="alignment">
+              <option value="original">Original dimensions</option>
+              <option value="fit">Fit to common canvas</option>
+              <option value="resize">Resize to match</option>
+            </select>
+          </label>
+          <label class="settings-check"><input type="checkbox" name="sync"> Sync views</label>
+        </div>
+        <div class="controls">
+          <button type="submit">Apply settings</button>
+          <button type="button" id="reset-settings">Restore defaults</button>
+        </div>
+      </form>
+      <p id="settings-state" role="status"></p>
     </section>
   </main>
   <script type="module" src="js/app.js"></script>

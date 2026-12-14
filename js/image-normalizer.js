@@ -29,7 +29,7 @@ export function describePlan(plan, mode) {
   const note = {
     original: "Original pixels start in the upper left. Empty space is transparent.",
     fit: "Images are centered and scaled to fit while retaining their aspect ratios.",
-    resize: "Both images are stretched to the smaller width and height. Interpolation and aspect ratio changes can affect results.",
+    resize: "Both images use the smaller width and height. Different aspect ratios may stretch. Interpolation and aspect ratio changes can affect results.",
   };
   return plan.width + " × " + plan.height + " comparison pixels. " + note[mode];
 }
